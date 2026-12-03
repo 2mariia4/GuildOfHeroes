@@ -10,4 +10,11 @@ public class Game {
         ReleaseYear = releaseYear;
         Rating = 0;
     }
+
+    public void SetRating(double newRating) {
+        if (newRating < 0 || newRating > 10) {
+            return;
+        }
+        Rating = newRating;
+    }
 }
