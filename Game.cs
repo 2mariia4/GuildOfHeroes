@@ -5,50 +5,50 @@ public class Game {
         get {
             return _title;
         }
+
         private set {
             if (string.IsNullOrWhiteSpace(value)) {
                 _title = "Без названия";
                 return;
             }
+
             _title = value.Trim();
         }
     }
 
     public string Genre { get; private set; }
-    public int ReleaseYear { get; private set; }
-    public double Rating { get; private set; }
+    public int Rating { get; private set; }
+    public int Year { get; private set; }
 
-    public Game(string title, string genre, int releaseYear) {
+    public Game(string title, string genre, int rating, int year) {
         Title = title;
+        Genre = genre;
 
-        if (string.IsNullOrWhiteSpace(genre)) {
-            Genre = "Неизвестный жанр";
-        } else {
-            Genre = genre.Trim();
+        Rating = rating;
+
+        if (Rating < 0) {
+            Rating = 0;
         }
 
-        if (releaseYear < 1950) {
-            ReleaseYear = 1950;
-        } else if (releaseYear > 2100) {
-            ReleaseYear = 2100;
-        } else {
-            ReleaseYear = releaseYear;
+        if (Rating > 10) {
+            Rating = 10;
         }
 
-        Rating = 0;
+        Year = year;
     }
 
-    public void SetRating(double newRating) {
-        if (newRating < 0 || newRating > 10) {
+    public void Rate(int score) {
+        if (score < 0 || score > 10) {
             return;
         }
-        Rating = newRating;
+
+        Rating = score;
     }
 
     public string GetInfo() {
-        return $"Игра: {Title}\n" +
+        return $">>> {Title} <<<\n" +
                $"Жанр: {Genre}\n" +
-               $"Год выпуска: {ReleaseYear}\n" +
-               $"Рейтинг: {Rating}";
+               $"Рейтинг: {Rating}\n" +
+               $"Год: {Year}";
     }
 }
