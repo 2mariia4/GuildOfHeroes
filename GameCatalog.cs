@@ -1,5 +1,6 @@
 public class GameCatalog {
     private List<Game> _games = new List<Game>();
+    private readonly List<Loan> _loans = new List<Loan>();
 
     public string Title { get; private set; }
 
@@ -60,5 +61,34 @@ public class GameCatalog {
             }
         }
         return count;
+    }
+
+    public bool AddLoan(Loan loan) {
+        if (loan.Status != LoanStatus.Open) {
+            return false;
+        }
+        if (FindLoan(loan.Id) != null) {
+            return false;
+        }
+        _loans.Add(loan);
+        return true;
+    }
+
+    public Loan? FindLoan(int loanId) {
+        foreach (Loan loan in _loans) {
+            if (loan.Id == loanId) {
+                return loan;
+            }
+        }
+        return null;
+    }
+
+    public bool IsGameBusy(Game game) {
+        foreach (Loan loan in _loans) {
+            if (loan.Status == LoanStatus.Active && loan.BorrowedGame == game) {
+                return true;
+            }
+        }
+        return false;
     }
 }

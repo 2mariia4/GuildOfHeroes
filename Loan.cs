@@ -2,7 +2,7 @@ public class Loan {
     public int Id { get; private set; }
     public int MinRating { get; private set; }
     public Game? BorrowedGame { get; private set; }
-    public bool IsFinished { get; private set; }
+    public LoanStatus Status { get; private set; }
 
     public Loan(int id, int minRating) {
         Id = id;
@@ -11,25 +11,24 @@ public class Loan {
             MinRating = 0;
         }
         BorrowedGame = null;
-        IsFinished = false;
+        Status = LoanStatus.Open;
     }
 
     public bool TryStart(Game game) {
-        if (IsFinished) {
-            return false;
-        }
-        if (BorrowedGame != null) {
+        if (Status != LoanStatus.Open) {
             return false;
         }
         if (game.Rating < MinRating) {
             return false;
         }
+
         BorrowedGame = game;
+        Status = LoanStatus.Active;
         return true;
     }
 
     public bool TryFinish() {
-        if (IsFinished) {
+        if (Status != LoanStatus.Active) {
             return false;
         }
         if (BorrowedGame == null) {
@@ -37,7 +36,16 @@ public class Loan {
         }
 
         BorrowedGame.Rate(10);
-        IsFinished = true;
+        Status = LoanStatus.Returned;
+        return true;
+    }
+
+    public bool TryCancel() {
+        if (Status != LoanStatus.Open && Status != LoanStatus.Active) {
+            return false;
+        }
+
+        Status = LoanStatus.Cancelled;
         return true;
     }
 }

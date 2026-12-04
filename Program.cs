@@ -19,31 +19,51 @@ Console.WriteLine();
 
 QuestBoard board = new QuestBoard(guild);
 
-Quest floatQuest = new Quest(101, "Вернуть поплавок", 100, 30);
-Console.WriteLine($"Поручение добавлено: {board.AddQuest(floatQuest)}");
-Console.WriteLine($">>> №{floatQuest.Id}: {floatQuest.Title} <<<");
+board.AddQuest(new Quest(101, "Вернуть поплавок", 100, 30));
+board.TryAssign(101, "Сергей");
+board.TryComplete(101);
 
-Console.WriteLine($"Назначение Сергея: {board.TryAssign(101, " сЕрГеЙ ")}");
-Hero? assigned = floatQuest.AssignedHero;
-if (assigned != null) {
-    Console.WriteLine($"Исполнитель: {assigned.Name}");
-}
-Console.WriteLine($"Опыт после назначения: {sergey.Experience}");
+board.AddQuest(new Quest(102, "Проверить нижнюю площадку", 100, 10));
+board.AddQuest(new Quest(103, "Снять мерки для насоса больницы", 100, 20));
+board.AddQuest(new Quest(104, "Обследовать ответвление", 100, 15));
 
-Console.WriteLine($"Завершение: {board.TryComplete(101)}");
-Console.WriteLine($"Опыт после завершения: {sergey.Experience}");
-Console.WriteLine($"Повторное завершение: {board.TryComplete(101)}");
-Console.WriteLine($"Опыт после повтора: {sergey.Experience}");
+Console.WriteLine($"Сергей на №102: {board.TryAssign(102, "Сергей")}");
+Console.WriteLine($"Сергей на №103: {board.TryAssign(103, "Сергей")}");
+Console.WriteLine($"Отмена №102: {board.TryCancel(102)}");
+Console.WriteLine($"Сергей на №103: {board.TryAssign(103, "Сергей")}");
+Console.WriteLine($"Завершение №103: {board.TryComplete(103)}");
+Console.WriteLine($"Ярослав на №104: {board.TryAssign(104, "Ярослав")}");
+Console.WriteLine($"Удалить Сергея: {board.TryRemoveMember("Сергей")}");
 
 Console.WriteLine();
-Console.WriteLine(floatQuest.GetInfo());
+List<Quest> quests = board.GetQuests();
+foreach (Quest quest in quests) {
+    Console.WriteLine(quest.GetInfo());
+}
+
+Console.WriteLine($"Открыто: {board.CountByStatus(QuestStatus.Open)}, " +
+                  $"назначено: {board.CountByStatus(QuestStatus.Assigned)}, " +
+                  $"выполнено: {board.CountByStatus(QuestStatus.Completed)}, " +
+                  $"отменено: {board.CountByStatus(QuestStatus.Cancelled)}");
+
+Quest? yaroslavQuest = board.FindActiveQuest("Ярослав");
+if (yaroslavQuest != null) {
+    Console.WriteLine($"Ярослав сейчас: №{yaroslavQuest.Id} «{yaroslavQuest.Title}»");
+}
+
+Quest? sergeyQuest = board.FindActiveQuest("Сергей");
+if (sergeyQuest == null) {
+    Console.WriteLine("Сергей сейчас: свободен");
+}
+
+Console.WriteLine();
 Console.WriteLine(sergey.GetInfo());
 
 // Game
-Game sims4     = new Game("The Sims 4", "Life Simulation", 8, 2014);
+Game sims4 = new Game("The Sims 4", "Life Simulation", 8, 2014);
 Game minecraft = new Game("Minecraft", "Sandbox", 9, 2011);
-Game ets2      = new Game("Euro Truck Simulator 2", "Simulation", 9, 2012);
-Game spore     = new Game("Spore", "God Game", 7, 2008);
+Game ets2 = new Game("Euro Truck Simulator 2", "Simulation", 9, 2012);
+Game spore = new Game("Spore", "God Game", 7, 2008);
 
 GameCatalog catalog = new GameCatalog("Мой каталог игр");
 
@@ -55,13 +75,16 @@ Console.WriteLine($"Принят Minecraft: {catalog.AddGame(minecraft)}");
 Console.WriteLine($"Принят ETS2: {catalog.AddGame(ets2)}");
 Console.WriteLine($"Принят Spore: {catalog.AddGame(spore)}");
 
-Loan loan = new Loan(301, 8);
-Console.WriteLine($"Выдача The Sims 4: {loan.TryStart(sims4)}");
-Console.WriteLine($"Повторная выдача: {loan.TryStart(minecraft)}");
-Console.WriteLine($"Завершение: {loan.TryFinish()}");
-Console.WriteLine($"Повтор завершения: {loan.TryFinish()}");
+Loan loan1 = new Loan(301, 8);
+catalog.AddLoan(loan1);
 
-Game? afterLoan = catalog.FindGameByTitle("The Sims 4");
-if (afterLoan != null) {
-    Console.WriteLine($"Рейтинг после выдачи: {afterLoan.Rating}");
-}
+Console.WriteLine($"Старт выдачи The Sims 4: {loan1.TryStart(sims4)}");
+Console.WriteLine($"The Sims 4 занята: {catalog.IsGameBusy(sims4)}");
+
+Loan loan2 = new Loan(302, 8);
+catalog.AddLoan(loan2);
+Console.WriteLine($"Повторный старт для той же игры: {loan2.TryStart(sims4)}");
+
+Console.WriteLine($"Отмена loan1: {loan1.TryCancel()}");
+Console.WriteLine($"The Sims 4 занята: {catalog.IsGameBusy(sims4)}");
+Console.WriteLine($"Старт loan2 после отмены: {loan2.TryStart(sims4)}");
